@@ -137,3 +137,13 @@ Based on:
 - [ruby v1.0.0] .
 ### Releases
 - [Ruby Gems v1.0.0] https://rubygems.org/gems/authlete_ruby_sdk/versions/1.0.0 - .
+
+## 2026-12-05 05:47:05
+### Changes
+Based on:
+- OpenAPI Doc  
+- Speakeasy CLI 1.813.4 (2.969.7) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [ruby v1.0.0] .
+### Releases
+- [Ruby Gems v1.0.0] https://rubygems.org/gems/authlete_ruby_sdk/versions/1.0.0 - .
