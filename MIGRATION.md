@@ -16,6 +16,7 @@ These call the same endpoints as before; only the method name changed. A 1.x cal
 | `client_management.client_granted_scopes_get_api_post` | `client_management.client_granted_scopes_by_post` |
 | `client_management.client_granted_scopes_delete_api` | `client_management.destroy_client_granted_scopes` |
 | `client_management.client_extension_requestables_scopes_update_api_post` | `client_management.update_requestable_scopes_by_post` |
+| `jwk_set_endpoint.service_jwks_get_api` | `services.jwks` |
 
 ## Changed and removed methods
 
@@ -53,7 +54,7 @@ On Authlete SaaS the SDK sends these calls to `https://login.authlete.com` and f
 | `services.remove` | Removes a service |
 | `audit.get`, `audit.get_types` | Read organization audit logs |
 | `clients.list_by_cursor`, `clients.search` | List and search clients with cursor-based paging |
-| `back_channel_logout.backchannel_logout_token_api` | Creates an OpenID Connect Back-Channel Logout token |
+| `backchannel_logout.issue_token` | Issues an OpenID Connect Back-Channel Logout token, for your server to deliver to the client |
 
 ## Response and request models
 
@@ -61,4 +62,4 @@ Many request and response models gained fields from the latest Authlete API, and
 
 ## Unchanged
 
-Methods not listed above keep their names and arguments, including `jwk_set_endpoint.service_jwks_get_api`. In particular, code that passes `service_id:` on every call works unchanged in 2.0.
+Methods not listed above keep their names and arguments. In particular, code that passes `service_id:` on every call works unchanged in 2.0.
