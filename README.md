@@ -39,6 +39,8 @@ If you have any questions or need assistance, our team is here to help:
   * [SDK Installation](#sdk-installation)
   * [Access Tokens](#access-tokens)
   * [Quick Start](#quick-start)
+  * [Client Options](#client-options)
+  * [Upgrading from 1.x](#upgrading-from-1x)
   * [SDK Example Usage](#sdk-example-usage)
   * [Authentication](#authentication)
   * [Available Resources and Operations](#available-resources-and-operations)
@@ -95,12 +97,13 @@ Models = ::Authlete::Models
 #                    https://eu.authlete.com, https://br.authlete.com
 authlete_client = ::Authlete::Client.new(
   bearer: "<YOUR_BEARER_TOKEN>",  # Service Access Token or Organization Token (see Access Tokens section)
-  server_url: "https://us.authlete.com"  # Required: Specify your server
+  server_url: "https://us.authlete.com",  # Required: Specify your server
+  service_id: "<service_id>"  # Used by every call that needs a service ID (see Client Options)
 )
 
 # Example 1: Retrieve a service
 begin
-  response = authlete_client.services.retrieve(service_id: "<service_id>")
+  response = authlete_client.services.retrieve
   
   unless response.service.nil?
     service = response.service
@@ -118,7 +121,7 @@ end
 
 # Example 2: List OAuth clients
 begin
-  response = authlete_client.clients.list(service_id: "<service_id>")
+  response = authlete_client.clients.list
   
   if response.client_get_list_response && response.client_get_list_response.clients
     response.client_get_list_response.clients.each do |oauth_client|
@@ -132,7 +135,6 @@ end
 # Example 3: Process an authorization request
 begin
   response = authlete_client.authorization.process_request(
-    service_id: "<service_id>",
     authorization_request: Models::Components::AuthorizationRequest.new(
       parameters: "response_type=code&client_id=<client_id>&redirect_uri=<redirect_uri>"
     )
@@ -148,6 +150,73 @@ end
 ```
 
 > **Note:** Do not include `/api` in the `server_url` - the SDK appends it automatically. The `service_id` parameter uses the service's `api_key` value.
+
+## Client Options
+
+These options are set once on `Authlete::Client.new` and apply to every call.
+
+### `service_id`
+
+Most operations act on one service. Set its ID on the client instead of passing it on every call:
+
+```ruby
+authlete_client = ::Authlete::Client.new(bearer: "<TOKEN>", server_url: "https://us.authlete.com", service_id: "<service_id>")
+
+authlete_client.services.retrieve
+authlete_client.clients.list
+```
+
+Every method still accepts `service_id:`. A value passed on a call overrides the client's for that call only, which is useful with an Organization Token that manages several services:
+
+```ruby
+authlete_client.services.retrieve(service_id: "<another_service_id>")
+```
+
+### Service management (`idp_url`, `api_server_id`)
+
+Creating and removing services (`services.create`, `services.remove`) and reading audit logs (`audit.get`, `audit.get_types`) go to the Authlete IdP, not to the API cluster in `server_url`. Service create and remove also need the ID of the API cluster the service belongs to (`api_server_id`).
+
+**Authlete SaaS:** nothing to configure. The SDK sends these calls to `https://login.authlete.com` and fills in `api_server_id` from `server_url`:
+
+| `server_url` | `api_server_id` filled in |
+|---|---|
+| `https://us.authlete.com` (default) | `76281` |
+| `https://jp.authlete.com` | `53285` |
+| `https://eu.authlete.com` | `63294` |
+| `https://br.authlete.com` | `47363` |
+
+```ruby
+authlete_client = ::Authlete::Client.new(bearer: "<ORGANIZATION_TOKEN>", server_url: "https://jp.authlete.com")
+
+authlete_client.services.create(
+  request: Models::Components::ServiceCreateIdpRequest.new(
+    organization_id: <organization_id>,
+    service: Models::Components::ServiceInput.new(service_name: "My Service")
+  )
+)
+```
+
+**Dedicated Cloud and self-managed deployments:** set both options on the client.
+
+```ruby
+authlete_client = ::Authlete::Client.new(
+  bearer: "<ORGANIZATION_TOKEN>",
+  server_url: "https://authlete.example.com",   # your API cluster
+  idp_url: "https://login.example.com",          # your IdP
+  api_server_id: 12345                           # your cluster ID
+)
+```
+
+- `idp_url` is the base URL of your IdP. A path prefix is kept, for example `https://gateway.example.com/authlete-idp`.
+- `api_server_id` is the `Cluster ID` shown in the Management Console under **Service Overview**.
+- An `api_server_id` set on a single request (`ServiceCreateIdpRequest.new(api_server_id: ...)`) takes precedence over the client's.
+
+> [!WARNING]
+> **Dedicated Cloud customers must set `idp_url`.** If it is not set, service create and remove calls and audit log calls are sent to Authlete's shared SaaS IdP (`https://login.authlete.com`) with your token, and the SDK gives no warning. The per-operation docs describe these endpoints as hosted on `login.authlete.com`; that is the SaaS default, which `idp_url` replaces.
+
+## Upgrading from 1.x
+
+Version 2.0 renames and removes some methods. See [MIGRATION.md](MIGRATION.md) for the full old → new list.
 
 <!-- Start SDK Example Usage [usage] -->
 ## SDK Example Usage
