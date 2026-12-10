@@ -20,7 +20,7 @@ These call the same endpoints as before; only the method name changed. A 1.x cal
 
 ## Creating and removing services
 
-There is one way to create a service, `services.create`, and one way to remove it, `services.remove`. Both now take your organization ID.
+`services.create` and `services.remove` now take your organization ID.
 
 ```ruby
 # 1.x
