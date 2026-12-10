@@ -804,8 +804,6 @@ actions:
         type: method-name
     - target: $["paths"]["/api/{serviceId}/jose/verify"]["post"]
       remove: true
-    - target: $["paths"]["/api/{serviceId}/service/jwks/get"]["get"]
-      remove: true
     - target: $["paths"]["/api/service"]["post"]
       update:
         x-speakeasy-group: services

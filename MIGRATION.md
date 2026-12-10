@@ -24,7 +24,6 @@ These call the same endpoints as before; only the method name changed. A 1.x cal
 | `services.create(request:)` with `ServiceInput`, calling `/api/service/create` | `services.create(request:)` with `ServiceCreateIdpRequest`, calling the Authlete IdP. See below |
 | `services.destroy(service_id:)` | `services.remove(request:)` with `ServiceRemoveIdpRequest`, calling the Authlete IdP. See below |
 | `jose_object.jose_verify_api` | Removed |
-| `jwk_set_endpoint.service_jwks_get_api` | Removed |
 
 Service create and remove now take an organization ID, because services belong to an organization:
 
@@ -62,4 +61,4 @@ Many request and response models gained fields from the latest Authlete API, and
 
 ## Unchanged
 
-Methods not listed above keep their names and arguments. In particular, code that passes `service_id:` on every call works unchanged in 2.0.
+Methods not listed above keep their names and arguments, including `jwk_set_endpoint.service_jwks_get_api`. In particular, code that passes `service_id:` on every call works unchanged in 2.0.
