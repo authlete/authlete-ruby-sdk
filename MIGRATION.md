@@ -18,15 +18,9 @@ These call the same endpoints as before; only the method name changed. A 1.x cal
 | `client_management.client_extension_requestables_scopes_update_api_post` | `client_management.update_requestable_scopes_by_post` |
 | `jwk_set_endpoint.service_jwks_get_api` | `services.jwks` |
 
-## Changed and removed methods
+## Creating and removing services
 
-| 1.x | 2.0 |
-|---|---|
-| `services.create(request:)` with `ServiceInput`, calling `/api/service/create` | `services.create(request:)` with `ServiceCreateIdpRequest`, calling the Authlete IdP. See below |
-| `services.destroy(service_id:)` | `services.remove(request:)` with `ServiceRemoveIdpRequest`, calling the Authlete IdP. See below |
-| `jose_object.jose_verify_api` | Removed |
-
-Service create and remove now take an organization ID, because services belong to an organization:
+There is one way to create a service, `services.create`, and one way to remove it, `services.remove`. Both now take your organization ID.
 
 ```ruby
 # 1.x
@@ -43,7 +37,13 @@ client.services.remove(request: Authlete::Models::Components::ServiceRemoveIdpRe
 ))
 ```
 
-On Authlete SaaS the SDK sends these calls to `https://login.authlete.com` and fills in the cluster ID from `server_url`. **Dedicated Cloud and self-managed deployments must set `idp_url` and `api_server_id` on the client**; see [Client Options](README.md#client-options).
+`services.destroy` no longer exists; use `services.remove`.
+
+On Authlete SaaS there is nothing else to set up. **Dedicated Cloud and self-managed deployments must set `idp_url` and `api_server_id` on the client**; see [Client Options](README.md#client-options).
+
+## Removed
+
+`jose_object.jose_verify_api` is removed.
 
 ## New
 
