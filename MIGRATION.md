@@ -56,9 +56,42 @@ On Authlete SaaS there is nothing else to set up. **Dedicated Cloud and self-man
 | `clients.list_by_cursor`, `clients.search` | List and search clients with cursor-based paging |
 | `backchannel_logout.issue_token` | Issues an OpenID Connect Back-Channel Logout token, for your server to deliver to the client |
 
-## Response and request models
+## New fields
 
-Many request and response models gained fields from the latest Authlete API, and a few enums gained values (for example `client_auth_method` now includes `spiffe_jwt`). Code that matches on enum values exhaustively may need a new branch. The full generated changelog is in [#24](https://github.com/authlete/authlete-ruby-sdk/pull/24).
+Added from the latest Authlete API. All are optional, so existing code is not affected.
+
+| Feature | Model | New fields |
+|---|---|---|
+| Back-channel logout | `Service` | `backchannel_logout_supported`, `backchannel_logout_session_supported` |
+| | `Client` | `backchannel_logout_uri`, `backchannel_logout_session_required` |
+| SPIFFE client authentication | `Client` | `spiffe_id`, `spiffe_bundle_endpoint` |
+| Protected resources | `Service` | `protected_resources` |
+| Client assertions | `Service` | `client_assertion_sign_alg_optional` |
+| HAIP and attestation | `Service` | `haip_version`, `challenge_endpoint`, `attestation_challenge_time_window`, `client_attester_roots`, `client_attester_roots_enabled`, `client_attester_roots_only`, `key_attester_roots`, `key_attester_roots_enabled`, `key_attester_roots_only` |
+| | `Client` | `haip_version` |
+| Verifiable credentials (OID4VCI) | `CredentialIssuerMetadata` | `nonce_endpoint`, `notification_endpoint`, `batch_size`, `display`, `require_credential_request_encryption`, `credential_request_encryption_jwks`, `credential_request_encryption_enc_values_supported`, `credential_request_encryption_zip_values_supported`, `credential_response_encryption_zip_values_supported` |
+| | `VciSingleIssueRequest` | `denied`, `interval` |
+| | `CredentialRequestInfo` | `credential_configuration_id` |
+| Consented claims | `AuthorizationIssueResponse`, `BackchannelAuthenticationCompleteResponse`, `DeviceCompleteResponse` | `consented_claims` |
+| Other service settings | `Service` | `authorization_code_duration`, `id_token_dropped_on_issue_without_openid`, `return_full_payload`, `supported_developer_snses`, `developer_sns_credentials` |
+
+Fields on `Service` are also on `ServiceInput`.
+
+## New enum values
+
+Code that matches on these values exhaustively may need a new branch.
+
+| Where | New values |
+|---|---|
+| `ClientAuthMethod` | `SPIFFE_JWT` |
+| `AuthorizationFailRequest` reason | `INVALID_SCOPE`, `TEMPORARILY_UNAVAILABLE`, `UNAUTHORIZED_CLIENT` |
+| `TokenFailRequest` reason | `INVALID_CLIENT`, `INVALID_SCOPE`, `UNAUTHORIZED_CLIENT` |
+| `VciSingleIssueResponse` action | `ACCEPTED_JWT`, `OK_JWT`, `BAD_REQUEST` |
+
+## Other model changes
+
+- `client_management.authorized_applications` and `token_management.list` now return the full `Client` model where 1.x returned `ClientLimited`. `ClientLimited` and `ClientLimitedAuthorization` are removed; `Client` has the same fields and more.
+- Most operations now document a `429` (rate limited) error response.
 
 ## Unchanged
 
