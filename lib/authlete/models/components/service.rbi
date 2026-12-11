@@ -154,6 +154,10 @@ class Authlete::Models::Components::Service
   def openid_dropped_on_refresh_without_offline_access=(str_); end
   def id_token_dropped_on_issue_without_openid(); end
   def id_token_dropped_on_issue_without_openid=(str_); end
+  def return_full_payload(); end
+  def return_full_payload=(str_); end
+  def client_assertion_sign_alg_optional(); end
+  def client_assertion_sign_alg_optional=(str_); end
   def rs_response_signed(); end
   def rs_response_signed=(str_); end
   def cnonce_duration(); end
@@ -374,6 +378,8 @@ class Authlete::Models::Components::Service
   def supported_client_registration_types=(str_); end
   def trust_anchors(); end
   def trust_anchors=(str_); end
+  def protected_resources(); end
+  def protected_resources=(str_); end
   def supported_documents_check_methods(); end
   def supported_documents_check_methods=(str_); end
   def credential_jwks_uri(); end
